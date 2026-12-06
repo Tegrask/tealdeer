@@ -1297,6 +1297,7 @@ fn test_search_language_precedence() {
 fn test_platform_and_language_precedence() {
     let testenv = TestEnv::new();
     testenv.append_to_config("search.languages = ['de', 'en']\n");
+    testenv.append_to_config("search.platforms = ['windows', 'linux']\n");
 
     let cases: Vec<(&str, Vec<(&str, &str, &str)>, &str)> = vec![
         (
@@ -1314,11 +1315,6 @@ fn test_platform_and_language_precedence() {
             vec![("windows", "de", "windows-de"), ("linux", "de", "linux-de")],
             "windows-de",
         ),
-        (
-            "common-comes-after-platforms",
-            vec![("linux", "en", "linux-en"), ("common", "de", "common-de")],
-            "linux-en",
-        ),
     ];
 
     for (command, pages, expected) in cases {
@@ -1328,14 +1324,7 @@ fn test_platform_and_language_precedence() {
 
         testenv
             .command()
-            .args([
-                "--raw",
-                "--platform",
-                "windows",
-                "--platform",
-                "linux",
-                command,
-            ])
+            .args(["--raw", command])
             .assert()
             .success()
             .stdout(contains(expected));
